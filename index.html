@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>⚡ CONTROL YOUR TELEGRAM BOT ACCESS ⚡</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#000;
+    --neon:#00ff66; 
+    --panel-bg:rgba(0,0,0,0.55);
+    --red:#ff1a1a;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--bg);
+    font-family:'Orbitron', monospace;
+    color:var(--neon);
+    overflow-x:hidden;
+  }
+  canvas{position:fixed;inset:0;z-index:-1}
+
+  /* ---------------- LOGIN PAGE ---------------- */
+  #login-box{
+    width:92%;
+    max-width:380px;
+    margin:120px auto;
+    background:rgba(0,255,102,0.05);
+    border:1px solid rgba(0,255,102,0.4);
+    padding:22px;
+    border-radius:14px;
+    text-align:center;
+    box-shadow:0 0 18px rgba(0,255,102,0.3);
+    animation:loginIn 1.6s ease forwards;
+  }
+  @keyframes loginIn{
+    from{opacity:0; transform:scale(.8);}
+    to{opacity:1; transform:scale(1);}
+  }
+  #login-box h2{
+    font-size:20px;
+    margin-bottom:14px;
+    text-shadow:0 0 10px var(--neon);
+  }
+  #key{
+    width:100%;
+    padding:10px;
+    border-radius:8px;
+    border:1px solid rgba(0,255,102,0.4);
+    background:#000;
+    color:var(--neon);
+    font-size:15px;
+    text-align:center;
+    outline:none;
+    letter-spacing: 3px;
+  }
+  #key::placeholder{
+    letter-spacing: 1px;
+    color: rgba(0,255,102,0.6);
+  }
+  #login-btn{
+    margin-top:12px;
+    width:100%;
+    padding:10px;
+    font-size:15px;
+    background:var(--neon);
+    color:#000;
+    font-weight:900;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    box-shadow:0 0 12px var(--neon);
+  }
+  #login-btn:active{transform:scale(.96)}
+
+  /* ---------------- MAIN PAGE ---------------- */
+
+  .page{
+    display:none;
+    max-width:960px;
+    margin:20px auto;
+    padding:18px;
+    opacity:0;
+    transform:translateX(40px);
+    animation:pageIn 0.5s ease forwards;
+  }
+  @keyframes pageIn{
+    0%{opacity:0; transform:translateX(40px);}
+    100%{opacity:1; transform:translateX(0);}
+  }
+
+  .heading{
+    text-align:center;
+    font-size:19px;
+    letter-spacing:2px;
+    padding:10px 0;
+    font-weight:800;
+    border-top:2px solid rgba(0,255,102,0.12);
+    border-bottom:2px solid rgba(0,255,102,0.12);
+  }
+
+  .panel{
+    margin-top:18px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:14px;
+  }
+
+  .card{
+    background:var(--panel-bg);
+    padding:14px;
+    border-radius:10px;
+    border:1px solid rgba(0,255,102,0.12);
+    box-shadow:0 0 12px rgba(0,255,102,0.04);
+    animation:appear .6s ease both;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 120px;
+  }
+  @keyframes appear{
+    from{opacity:0; transform:translateY(20px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  .title{
+    font-size:17px; 
+    font-weight:800; 
+    margin-bottom:8px;
+    text-align: center;
+  }
+  .link{display:none}
+
+  /* BEST STYLE COPY BUTTON */
+  .copy{
+    width: 100%;
+    height: 36px;
+    background: linear-gradient(145deg, #ff1a1a, #cc0000);
+    color: #000;
+    padding: 8px 0;
+    border-radius: 8px;
+    font-weight: 900; 
+    font-size: 13px; 
+    border: none;
+    cursor: pointer;
+    box-shadow: 
+      0 4px 8px rgba(255, 0, 0, 0.3),
+      inset 0 2px 0 rgba(255, 255, 255, 0.2),
+      0 0 0 1px rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+    overflow: hidden;
+    margin-top: auto;
+  }
+  
+  .copy::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: 0.5s;
+  }
+  
+  .copy:hover {
+    background: linear-gradient(145deg, #ff3333, #e60000);
+    transform: translateY(-2px);
+    box-shadow: 
+      0 6px 12px rgba(255, 0, 0, 0.4),
+      inset 0 2px 0 rgba(255, 255, 255, 0.3),
+      0 0 0 1px rgba(255, 255, 255, 0.2);
+  }
+  
+  .copy:hover::before {
+    left: 100%;
+  }
+  
+  .copy:active {
+    transform: translateY(0px);
+    box-shadow: 
+      0 2px 4px rgba(255, 0, 0, 0.3),
+      inset 0 2px 0 rgba(255, 255, 255, 0.1);
+  }
+  
+  .copy.copied {
+    background: linear-gradient(145deg, #00ff66, #00cc52);
+    box-shadow: 
+      0 4px 8px rgba(0, 255, 102, 0.3),
+      inset 0 2px 0 rgba(255, 255, 255, 0.2),
+      0 0 0 1px rgba(255, 255, 255, 0.1);
+    animation: pulseGreen 0.5s ease;
+  }
+  
+  @keyframes pulseGreen {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+
+  .footer{
+    text-align:center;
+    margin-top:30px;
+    font-size:16px;
+    font-weight:700;
+    animation:shine 1.4s infinite alternate;
+  }
+  @keyframes shine{
+    0%{opacity:0.5; text-shadow:0 0 4px var(--neon);}
+    100%{opacity:1; text-shadow:0 0 14px var(--neon);}
+  }
+
+  .owner{
+    position:fixed;
+    bottom:10px;
+    right:10px;
+    color:var(--neon);
+    font-size:14px;
+    text-shadow:0 0 12px var(--neon);
+  }
+
+  /* NOTES AREA - CENTER FIXED */
+  .notes-box{
+    width:95%;
+    max-width:900px;
+    margin:45px auto;
+    background:rgba(0,255,102,0.05);
+    border:1px solid rgba(0,255,102,0.4);
+    border-radius:12px;
+    padding:18px;
+    box-shadow:0 0 14px rgba(0,255,102,0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .notes-title{
+    font-size:20px;
+    font-weight:900;
+    text-align:center;
+    margin-bottom:10px;
+    text-shadow:0 0 12px var(--neon);
+    width: 100%;
+  }
+  .notes-text{
+    font-size:11px;
+    line-height:1.5;
+    padding:10px;
+    text-align:center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+  .hack-item {
+    padding: 4px 8px;
+    margin: 2px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(0,255,102,0.3);
+    font-weight: 900;
+    animation: colorChange 3s infinite alternate;
+    text-shadow: 0 0 3px currentColor;
+    min-width: 110px;
+    text-align: center;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+  }
+  @keyframes colorChange {
+    0% { color: #ff1a1a; border-color: #ff1a1a; }
+    25% { color: #00ff66; border-color: #00ff66; }
+    50% { color: #0066ff; border-color: #0066ff; }
+    75% { color: #ff00ff; border-color: #ff00ff; }
+    100% { color: #ffff00; border-color: #ffff00; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<!-- ---------------- LOGIN BOX ---------------- -->
+<div id="login-box">
+  <h2>ENTER ACCESS KEY</h2>
+  <input type="password" id="key" placeholder="Enter Secret Key" />
+  <button id="login-btn">LOGIN</button>
+</div>
+
+<!-- ---------------- MAIN PAGE ---------------- -->
+<div class="page" id="main">
+
+  <div class="heading">⚡ CONTROL YOUR TELEGRAM BOT ACCESS ⚡</div>
+
+  <div class="panel" id="panel"></div>
+
+  <div class="footer">✨ NEXT UPDATE COMING SOON ✨</div>
+</div>
+
+<div class="owner">👑 𝗦𝗬𝗦𝗧𝗘𝗠 𝗛𝗔𝗖𝗞𝗭 🔥</div>
+
+<!-- NOTES SECTION - CENTER FIXED -->
+<div class="notes-box">
+  <div class="notes-title">💎 PAID FEATURES (MY NOTES) 💎</div>
+
+  <div class="notes-text">
+    <div class="hack-item">DARECT MALWARE DOWNLOAD</div>
+    <div class="hack-item">FULL CUNTROL ANDROID</div>
+    <div class="hack-item">VIDEO WITH DOWNLOAD MALWARE</div>
+    <div class="hack-item">BYPASS PHISH PRIMISSION</div>
+    <div class="hack-item">BACK CAMERA LIVE</div>
+    <div class="hack-item">VARUS RENSWARE</div>
+    <div class="hack-item">LOCATION NUMBER </div>
+    <div class="hack-item">EMAIL PHISH VIP</div>
+    <div class="hack-item">KEYLOGGER ADVANCE</div>
+    <div class="hack-item">WHATSAPP PHISH VIP</div>
+    <div class="hack-item">WHATSAPP HACK</div>
+    <div class="hack-item">IMAGE WITH DOWNLOADED RAT</div>
+    <div class="hack-item">VIP TOOLS ADD</div>
+    <div class="hack-item">MICROPHONE VOICE PHISH</div>
+  </div>
+</div>
+
+<script>
+/* ---------------- MATRIX ---------------- */
+const canvas=document.getElementById('matrix'),ctx=canvas.getContext('2d');
+function size(){canvas.width=innerWidth;canvas.height=innerHeight;}
+size(); onresize=size;
+
+const font=14,letters="01";
+let cols=Math.floor(canvas.width/font),drop=new Array(cols).fill(1);
+
+setInterval(()=>{
+  ctx.fillStyle="rgba(0,0,0,0.08)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle="#00ff66";
+  ctx.font=font+"px monospace";
+  for(let i=0;i<drop.length;i++){
+    ctx.fillText(letters[Math.floor(Math.random()*2)],i*font,drop[i]*font);
+    if(drop[i]*font>canvas.height&&Math.random()>0.975)drop[i]=0;
+    drop[i]++;
+  }
+},35);
+
+/* ---------------- LOGIN CHECK ---------------- */
+document.getElementById("login-btn").onclick=function(){
+  let v=document.getElementById("key").value.trim();
+  if(v==="25808555"){
+     // Hide login box
+     document.getElementById("login-box").style.display="none";
+     
+     // Show main page
+     const mainPage = document.getElementById("main");
+     mainPage.style.display="block";
+     
+     // Start animation
+     setTimeout(() => {
+       mainPage.style.opacity="1";
+       mainPage.style.transform="translateX(0)";
+     }, 50);
+     
+  } else {
+     // Wrong key
+     alert("❌ Wrong Key! Access Denied");
+     document.getElementById("key").value = "";
+     document.getElementById("key").placeholder = "❌ WRONG KEY!";
+     
+     // Red effect
+     document.getElementById("key").style.borderColor = "#ff1a1a";
+     document.getElementById("key").style.boxShadow = "0 0 10px #ff1a1a";
+     document.getElementById("key").style.background = "rgba(255,0,0,0.1)";
+     
+     setTimeout(() => {
+       document.getElementById("key").style.borderColor = "rgba(0,255,102,0.4)";
+       document.getElementById("key").style.boxShadow = "none";
+       document.getElementById("key").style.background = "#000";
+       document.getElementById("key").placeholder = "Enter Secret Key";
+     }, 1500);
+  }
+}
+
+// Enter key support
+document.getElementById("key").addEventListener("keypress", function(event){
+  if(event.key === "Enter"){
+    document.getElementById("login-btn").click();
+  }
+});
+
+/* ---------------- 15 TITLES + LINKS ONLY ---------------- */
+const data=[
+  {title:"𝗧𝗜𝗧𝗟𝗘 𝟭", link:"https://t.me/bot1"},
+  {title:"𝗧𝗜𝗧𝗟𝗘 𝟮", link:"https://t.me/bot2"},
+  {title:"𝗧𝗜𝗧𝗟𝗘 𝟯", link:"https://t.me/bot3"},
+  {title:"𝗧𝗜𝗧𝗟𝗘 𝟰", link:"https://t.me/bot4"},
+  {title:"𝗧𝗜𝗧𝗟𝗘 𝟱", link:"https://t.me/bot5"},
+  {title:"𝗧𝗜𝗧𝗟𝗘 𝟲", link:"https://t.me/bot6"},
+  {title:"𝗧𝗜𝗧𝗟𝗘 𝟳", link:"https://t.me/bot7"},
+  {title:"𝗧𝗜𝗧𝗟𝗘 𝟴", link:"https://t.me/bot8"},
+  {title:"𝗧𝗜𝗧𝗟𝗘 𝟵", link:"https://t.me/bot9"},
+  {title:"𝗧𝗜𝗧𝗟𝗘 𝟭𝟬", link:"https://t.me/bot10"},
+  {title:"𝗧𝗜𝗧𝗟𝗘 𝟭𝟭", link:"https://t.me/bot11"},
+  {title:"𝗧𝗜𝗧𝗟𝗘 𝟭𝟮", link:"https://t.me/bot12"},
+  {title:"𝗧𝗜𝗧𝗟𝗘 𝟭𝟯", link:"https://t.me/bot13"},
+  {title:"𝗧𝗜𝗧𝗟𝗘 𝟭𝟰", link:"https://t.me/bot14"},
+  {title:"𝗧𝗜𝗧𝗟𝗘 𝟭𝟱", link:"https://t.me/bot15"}
+  // सिर्फ 15 Titles और Links - आप इन्हें अपने अनुसार बदल सकते हैं
+];
+
+const panel=document.getElementById("panel");
+data.forEach((d,i)=>{
+  const c=document.createElement("div");
+  c.className="card";
+  c.style.animationDelay=(i*0.06)+"s";
+  c.innerHTML=`
+    <div class="title">${d.title}</div>
+    <div class="link">${d.link}</div>
+    <button class="copy" data-i="${i}">📋 COPY LINK</button>
+  `;
+  panel.appendChild(c);
+});
+
+/* COPY BUTTON WITH BEST EFFECTS */
+panel.addEventListener("click",(e)=>{
+  const b=e.target.closest(".copy");
+  if(!b) return;
+  const idx=b.dataset.i;
+  
+  // Copy to clipboard
+  navigator.clipboard.writeText(data[idx].link).then(() => {
+    // Add copied class
+    b.classList.add('copied');
+    b.innerHTML = '✅ COPIED!';
+    
+    // Reset after 1.5 seconds
+    setTimeout(()=>{
+      b.classList.remove('copied');
+      b.innerHTML = '📋 COPY LINK';
+    }, 1500);
+  }).catch(err => {
+    console.error('Copy failed:', err);
+    b.innerHTML = '❌ ERROR';
+    setTimeout(()=>{
+      b.innerHTML = '📋 COPY LINK';
+    }, 1500);
+  });
+});
+
+/* HACK ITEMS ANIMATION */
+const hackItems = document.querySelectorAll('.hack-item');
+hackItems.forEach((item, index) => {
+  item.style.animationDelay = `${index * 0.15}s`;
+});
+</script>
+
+</body>
+</html>
